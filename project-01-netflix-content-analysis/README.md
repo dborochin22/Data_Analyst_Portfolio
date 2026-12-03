@@ -1,6 +1,6 @@
 # Netflix Content Analysis
 
-> **Summary:** Cleaned and modeled 8,807 Netflix titles in Excel, then built two Power BI dashboards to show how the catalog breaks down by audience rating, genre, country, and year added, and which genres dominate each audience segment.
+> **Summary:** Cleaned and modeled 8,807 Netflix titles in Excel using a medallion (bronze/silver/gold) structure, then built two Power BI dashboards to show how the catalog breaks down by audience rating, genre, country, and year added, and which genres dominate each audience segment.
 
 ## Business question
 
@@ -17,6 +17,18 @@ Netflix has to decide where to invest in new content. This project uses the cata
 
 ## Tools
 Excel (cleaning and restructuring) · MySQL · Power BI (dashboards)
+
+## Data architecture (medallion)
+
+I organized the data in three layers, following the medallion architecture. Each layer is more refined than the last, and the raw data is never overwritten.
+
+| Layer | What it holds | Where |
+|-------|---------------|-------|
+| **Bronze (raw)** | The original Kaggle file, untouched | `data/raw/netflix_titles.csv` |
+| **Silver (cleaned)** | Excel-cleaned, validated tables: split duration, fixed shifted rows, one table per multi-value field, missing values marked `NULL`, all linked by `show_id` | `data/cleaned/` |
+| **Gold (analysis-ready)** | MySQL long-format tables (one row per title and cast member, director, country, or genre), the analysis queries, and the Power BI dashboards built on them | `sql/` and `outputs/` |
+
+Keeping the raw layer separate means every cleaning step can be traced and re-run, and the dashboards read only from the refined layer.
 
 ## Data cleaning (Excel)
 
